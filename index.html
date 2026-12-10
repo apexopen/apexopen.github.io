@@ -6,14 +6,16 @@
   <title>MaxElectra | ApexOpen</title>
   <style>
     :root {
-      --bg: #09090b;
-      --surface: #121216;
-      --surface-hover: #18181e;
-      --border: #27272a;
+      --bg: #070709;
+      --surface: #111116;
+      --surface-hover: #181820;
+      --border: #262630;
       --text: #fafafa;
       --muted: #a1a1aa;
       --accent: #38bdf8;
       --modrinth: #1bd96a;
+      --term-bg: #0c0c10;
+      --term-header: #1a1a22;
     }
 
     * {
@@ -22,28 +24,96 @@
       padding: 0;
     }
 
+    /* Hide default cursor on desktop when custom cursor is active */
+    @media (hover: hover) and (pointer: fine) {
+      body, a, button, .clickable {
+        cursor: none !important;
+      }
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
+      background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
       color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Custom Cursor */
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cursor-dot,
+      .cursor-ring {
+        display: block;
+      }
+    }
+
+    .cursor-dot {
+      width: 7px;
+      height: 7px;
+      background-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+    }
+
+    .cursor-ring.hovered {
+      width: 52px;
+      height: 52px;
+      border-color: var(--accent);
+      background-color: rgba(56, 189, 248, 0.1);
+    }
+
+    .cursor-ring.modrinth-hover {
+      width: 52px;
+      height: 52px;
+      border-color: var(--modrinth);
+      background-color: rgba(27, 217, 106, 0.12);
+    }
+
+    .cursor-dot.modrinth-hover {
+      background-color: var(--modrinth);
+      box-shadow: 0 0 10px var(--modrinth);
+    }
+
+    .cursor-ring.clicked {
+      transform: translate(-50%, -50%) scale(0.8);
     }
 
     /* Navigation */
     nav {
       border-bottom: 1px solid var(--border);
-      background: rgba(9, 9, 11, 0.85);
-      backdrop-filter: blur(10px);
+      background: rgba(7, 7, 9, 0.82);
+      backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 100;
     }
 
     .nav-inner {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
       padding: 1rem 1.5rem;
       display: flex;
@@ -59,7 +129,9 @@
       color: var(--text);
       text-decoration: none;
       letter-spacing: -0.02em;
-      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
     }
 
     .brand span {
@@ -68,7 +140,7 @@
 
     .nav-links {
       display: flex;
-      gap: 1.25rem;
+      gap: 1.35rem;
     }
 
     .nav-links a {
@@ -77,8 +149,7 @@
       font-size: 0.95rem;
       font-weight: 500;
       transition: color 0.2s;
-      cursor: pointer;
-      padding-bottom: 2px;
+      padding-bottom: 3px;
       border-bottom: 2px solid transparent;
     }
 
@@ -98,34 +169,40 @@
     /* Main & Page Switching */
     main {
       flex: 1;
-      max-width: 860px;
+      max-width: 880px;
       width: 100%;
       margin: 0 auto;
-      padding: 3rem 1.5rem;
+      padding: 2.75rem 1.5rem;
     }
 
     .page {
       display: none;
-      animation: fadeIn 0.2s ease;
+      animation: windowPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .page.active {
       display: block;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes windowPop {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     h1 {
-      font-size: 2.5rem;
+      font-size: 2.4rem;
       letter-spacing: -0.03em;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
     }
 
     h2 {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       margin-bottom: 1rem;
       color: var(--text);
     }
@@ -135,22 +212,155 @@
       margin-bottom: 1rem;
     }
 
+    /* macOS Terminal Window */
+    .mac-terminal {
+      background: var(--term-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      margin-bottom: 2.25rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mac-terminal:hover {
+      border-color: #363646;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .mac-titlebar {
+      background: var(--term-header);
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .dot:hover {
+      transform: scale(1.2);
+      filter: brightness(1.15);
+    }
+
+    .dot.close { background: #ff5f56; }
+    .dot.minimize { background: #ffbd2e; }
+    .dot.maximize { background: #27c93f; }
+
+    .term-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .term-body {
+      padding: 1.25rem 1.4rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      color: #e4e4e7;
+      min-height: 135px;
+      transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.2s ease;
+    }
+
+    .mac-terminal.minimized .term-body {
+      max-height: 0;
+      min-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .prompt-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .prompt-user { color: var(--modrinth); font-weight: 600; }
+    .prompt-dir { color: var(--accent); font-weight: 600; }
+    .prompt-cmd { color: #fafafa; }
+
+    .term-output {
+      color: #a1a1aa;
+      margin-bottom: 0.75rem;
+      white-space: pre-wrap;
+    }
+
+    .term-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.05em;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .term-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .term-chip {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .term-chip:hover {
+      background: rgba(56, 189, 248, 0.2);
+      transform: translateY(-1px);
+    }
+
     /* Home Hero */
     .hero {
       display: flex;
       align-items: center;
-      gap: 2rem;
-      margin-bottom: 2.5rem;
+      gap: 1.75rem;
+      margin-bottom: 2rem;
       flex-wrap: wrap;
     }
 
     .avatar {
-      width: 120px;
-      height: 120px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid var(--accent);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
       background: var(--surface);
+      transition: transform 0.3s ease;
+    }
+
+    .avatar:hover {
+      transform: rotate(4deg) scale(1.04);
     }
 
     .hero-text {
@@ -168,7 +378,7 @@
       background: rgba(56, 189, 248, 0.12);
       padding: 0.25rem 0.65rem;
       border-radius: 999px;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
     }
 
     .badge.modrinth {
@@ -179,9 +389,9 @@
     /* Buttons & Links */
     .link-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 1rem;
-      margin-top: 1.5rem;
+      margin-top: 1rem;
     }
 
     .btn {
@@ -189,7 +399,7 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      padding: 0.8rem 1.2rem;
+      padding: 0.85rem 1.2rem;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -198,7 +408,6 @@
       font-weight: 500;
       font-size: 0.95rem;
       transition: all 0.2s ease;
-      cursor: pointer;
     }
 
     .btn:hover {
@@ -228,11 +437,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, transform 0.2s;
     }
 
     .card:hover {
       border-color: #3f3f46;
+      transform: translateY(-3px);
     }
 
     .card h3 {
@@ -290,14 +500,18 @@
   </style>
 </head>
 <body>
+  <!-- Custom Cursor Elements -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
   <nav>
     <div class="nav-inner">
-      <a href="#home" class="brand" onclick="showPage('home')">Apex<span>Open</span></a>
+      <a href="#home" class="brand clickable" onclick="showPage('home')">Apex<span>Open</span></a>
       <div class="nav-links">
-        <a href="#home" data-page="home" class="active" onclick="showPage('home')">Home</a>
-        <a href="#about" data-page="about" onclick="showPage('about')">About</a>
-        <a href="#projects" data-page="projects" onclick="showPage('projects')">Projects</a>
-        <a href="#modrinth" data-page="modrinth" onclick="showPage('modrinth')">Modrinth</a>
+        <a href="#home" data-page="home" class="active clickable" onclick="showPage('home')">Home</a>
+        <a href="#about" data-page="about" class="clickable" onclick="showPage('about')">About</a>
+        <a href="#projects" data-page="projects" class="clickable" onclick="showPage('projects')">Projects</a>
+        <a href="#modrinth" data-page="modrinth" class="clickable modrinth-target" onclick="showPage('modrinth')">Modrinth</a>
       </div>
     </div>
   </nav>
@@ -306,23 +520,36 @@
     <!-- PAGE 1: HOME -->
     <section id="home" class="page active">
       <div class="hero">
-        <!-- Pulls your GitHub avatar automatically; replace src with your own image file anytime -->
-        <img src="https://github.com/apexopen.png" alt="MaxElectra" class="avatar" />
+        <img src="https://github.com/apexopen.png" alt="MaxElectra" class="avatar clickable" />
         <div class="hero-text">
           <span class="badge">Developer &bull; Creator</span>
           <h1>Hey, I'm MaxElectra</h1>
           <p>
-            Welcome to ApexOpen. I build Minecraft mods, CLI utilities, websites, Python scripts, and iOS apps. Here's where you can check out my work and links.
+            Welcome to ApexOpen. I build Minecraft mods, CLI utilities, websites, Python scripts, and iOS apps. Explore my terminal or jump straight into my links below.
           </p>
         </div>
       </div>
 
+      <!-- Interactive macOS Terminal -->
+      <div class="mac-terminal" id="homeTerminal">
+        <div class="mac-titlebar">
+          <div class="traffic-lights">
+            <span class="dot close clickable" title="Replay animation" onclick="runTerminal('home')"></span>
+            <span class="dot minimize clickable" title="Minimize / Expand" onclick="toggleMinimize('homeTerminal')"></span>
+            <span class="dot maximize clickable" title="Expand" onclick="expandTerminal('homeTerminal')"></span>
+          </div>
+          <div class="term-title">maxelectra@apexopen — zsh — 80&times;24</div>
+          <div style="width: 44px;"></div>
+        </div>
+        <div class="term-body" id="homeTermBody"></div>
+      </div>
+
       <h2>Links &amp; Platforms</h2>
       <div class="link-grid">
-        <a href="https://github.com/apexopen" target="_blank" rel="noopener" class="btn">GitHub (@apexopen)</a>
-        <a href="https://modrinth.com/user/maxelectra" target="_blank" rel="noopener" class="btn modrinth">Modrinth (@maxelectra)</a>
-        <a href="#projects" onclick="showPage('projects')" class="btn">View Projects</a>
-        <a href="#about" onclick="showPage('about')" class="btn">What I Code</a>
+        <a href="https://github.com/apexopen" target="_blank" rel="noopener" class="btn clickable">GitHub (@apexopen)</a>
+        <a href="https://modrinth.com/user/maxelectra" target="_blank" rel="noopener" class="btn modrinth clickable modrinth-target">Modrinth (@maxelectra)</a>
+        <a href="#projects" onclick="showPage('projects')" class="btn clickable">View Projects</a>
+        <a href="#about" onclick="showPage('about')" class="btn clickable">What I Code</a>
       </div>
     </section>
 
@@ -334,8 +561,21 @@
         I'm MaxElectra—I build tools, mods, and apps across multiple platforms. Whether it's automating terminal tasks or adding new mechanics to Minecraft, I focus on clean, useful software.
       </p>
 
+      <div class="mac-terminal" id="aboutTerminal">
+        <div class="mac-titlebar">
+          <div class="traffic-lights">
+            <span class="dot close clickable" onclick="runTerminal('about')"></span>
+            <span class="dot minimize clickable" onclick="toggleMinimize('aboutTerminal')"></span>
+            <span class="dot maximize clickable" onclick="expandTerminal('aboutTerminal')"></span>
+          </div>
+          <div class="term-title">skills.sh — zsh</div>
+          <div style="width: 44px;"></div>
+        </div>
+        <div class="term-body" id="aboutTermBody"></div>
+      </div>
+
       <div class="grid">
-        <div class="card">
+        <div class="card clickable">
           <div>
             <h3>Minecraft Mods</h3>
             <p>Custom gameplay features, quality-of-life tweaks, and mechanics built in Java and published on Modrinth.</p>
@@ -347,7 +587,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card clickable">
           <div>
             <h3>Websites &amp; Web Apps</h3>
             <p>Fast, responsive static sites, portfolios, and web tools hosted on GitHub Pages and modern cloud platforms.</p>
@@ -359,7 +599,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card clickable">
           <div>
             <h3>Python &amp; CLI Scripts</h3>
             <p>Command-line interfaces, automation scripts, and system utilities designed for speed and simplicity.</p>
@@ -371,7 +611,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card clickable">
           <div>
             <h3>iPhone Apps</h3>
             <p>Native iOS utilities and mobile experiences built for Apple devices.</p>
@@ -391,6 +631,19 @@
       <h1>Projects</h1>
       <p>Featured command-line tools and Minecraft mods maintained under ApexOpen.</p>
 
+      <div class="mac-terminal" id="projectsTerminal">
+        <div class="mac-titlebar">
+          <div class="traffic-lights">
+            <span class="dot close clickable" onclick="runTerminal('projects')"></span>
+            <span class="dot minimize clickable" onclick="toggleMinimize('projectsTerminal')"></span>
+            <span class="dot maximize clickable" onclick="expandTerminal('projectsTerminal')"></span>
+          </div>
+          <div class="term-title">~/apexopen/repos — zsh</div>
+          <div style="width: 44px;"></div>
+        </div>
+        <div class="term-body" id="projectsTermBody"></div>
+      </div>
+
       <div class="grid">
         <div class="card">
           <div>
@@ -402,7 +655,7 @@
             </div>
           </div>
           <div class="card-links">
-            <a href="https://github.com/apexopen/itcli" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+            <a href="https://github.com/apexopen/itcli" target="_blank" rel="noopener" class="clickable">GitHub Repo &rarr;</a>
           </div>
         </div>
 
@@ -416,8 +669,8 @@
             </div>
           </div>
           <div class="card-links">
-            <a href="https://github.com/apexopen/cruise-horses" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
-            <a href="https://modrinth.com/mods/cruise-horses" target="_blank" rel="noopener" class="modrinth-link">Modrinth Page &rarr;</a>
+            <a href="https://github.com/apexopen/cruise-horses" target="_blank" rel="noopener" class="clickable">GitHub Repo &rarr;</a>
+            <a href="https://modrinth.com/mods/cruise-horses" target="_blank" rel="noopener" class="modrinth-link clickable modrinth-target">Modrinth Page &rarr;</a>
           </div>
         </div>
       </div>
@@ -430,7 +683,7 @@
       <p>Check out my official Modrinth profile for all published Minecraft mods, updates, and changelogs.</p>
 
       <div style="margin-bottom: 2rem;">
-        <a href="https://modrinth.com/user/maxelectra" target="_blank" rel="noopener" class="btn modrinth">
+        <a href="https://modrinth.com/user/maxelectra" target="_blank" rel="noopener" class="btn modrinth clickable modrinth-target">
           Open Modrinth Profile (@maxelectra) &rarr;
         </a>
       </div>
@@ -447,8 +700,8 @@
             </div>
           </div>
           <div class="card-links">
-            <a href="https://modrinth.com/mods/cruise-horses" target="_blank" rel="noopener" class="modrinth-link">Download Mod &rarr;</a>
-            <a href="https://github.com/apexopen/cruise-horses" target="_blank" rel="noopener">Source Code &rarr;</a>
+            <a href="https://modrinth.com/mods/cruise-horses" target="_blank" rel="noopener" class="modrinth-link clickable modrinth-target">Download Mod &rarr;</a>
+            <a href="https://github.com/apexopen/cruise-horses" target="_blank" rel="noopener" class="clickable">Source Code &rarr;</a>
           </div>
         </div>
       </div>
@@ -460,6 +713,138 @@
   </footer>
 
   <script>
+    // --- CUSTOM SMOOTH TRAILING CURSOR ---
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = `${mouseX}px`;
+      dot.style.top = `${mouseY}px`;
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      ring.style.left = `${ringX}px`;
+      ring.style.top = `${ringY}px`;
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    window.addEventListener('mousedown', () => ring.classList.add('clicked'));
+    window.addEventListener('mouseup', () => ring.classList.remove('clicked'));
+
+    function bindCursorTargets() {
+      document.querySelectorAll('a, button, .clickable').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          if (el.classList.contains('modrinth-target')) {
+            ring.classList.add('modrinth-hover');
+            dot.classList.add('modrinth-hover');
+          } else {
+            ring.classList.add('hovered');
+          }
+        });
+        el.addEventListener('mouseleave', () => {
+          ring.classList.remove('hovered', 'modrinth-hover');
+          dot.classList.remove('modrinth-hover');
+        });
+      });
+    }
+
+    // --- MACOS TERMINAL TYPING ENGINE ---
+    const terminalConfigs = {
+      home: {
+        bodyId: 'homeTermBody',
+        cmd: 'whoami --details',
+        output: 'MaxElectra // Builder at ApexOpen\nStack: Minecraft Mods, Python Scripts, Web Apps, iOS\nStatus: Online & shipping code 🚀',
+        chips: [
+          { label: '$ open projects', action: () => showPage('projects') },
+          { label: '$ open modrinth', action: () => window.open('https://modrinth.com/user/maxelectra', '_blank') },
+          { label: '$ rerun', action: () => runTerminal('home') }
+        ]
+      },
+      about: {
+        bodyId: 'aboutTermBody',
+        cmd: 'cat ~/skills.json',
+        output: '{\n  "games": ["Minecraft Mods (Java)", "Modrinth"],\n  "scripting": ["Python", "ITCLI"],\n  "web_mobile": ["HTML/CSS/JS", "iPhone Apps"]\n}',
+        chips: [
+          { label: '$ view projects', action: () => showPage('projects') },
+          { label: '$ replay', action: () => runTerminal('about') }
+        ]
+      },
+      projects: {
+        bodyId: 'projectsTermBody',
+        cmd: 'ls -la ~/apexopen/repos',
+        output: 'drwxr-xr-x  itcli/          -> github.com/apexopen/itcli\ndrwxr-xr-x  cruise-horses/  -> modrinth.com/mods/cruise-horses',
+        chips: [
+          { label: '$ itcli --help', action: () => window.open('https://github.com/apexopen/itcli', '_blank') },
+          { label: '$ launch cruise-horses', action: () => window.open('https://modrinth.com/mods/cruise-horses', '_blank') }
+        ]
+      }
+    };
+
+    const activeTimers = {};
+
+    function runTerminal(key) {
+      const cfg = terminalConfigs[key];
+      if (!cfg) return;
+      const body = document.getElementById(cfg.bodyId);
+      if (activeTimers[key]) clearInterval(activeTimers[key]);
+
+      body.innerHTML = `
+        <div class="prompt-line">
+          <span class="prompt-user">maxelectra</span>
+          <span class="prompt-dir">~</span>
+          <span>%</span>
+          <span class="prompt-cmd" id="${key}-typed"></span><span class="term-cursor" id="${key}-cursor"></span>
+        </div>
+        <div class="term-output" id="${key}-out" style="display:none;"></div>
+        <div class="term-actions" id="${key}-chips" style="display:none;"></div>
+      `;
+
+      let i = 0;
+      const typedEl = document.getElementById(`${key}-typed`);
+      const outEl = document.getElementById(`${key}-out`);
+      const chipsEl = document.getElementById(`${key}-chips`);
+
+      activeTimers[key] = setInterval(() => {
+        if (i < cfg.cmd.length) {
+          typedEl.textContent += cfg.cmd.charAt(i);
+          i++;
+        } else {
+          clearInterval(activeTimers[key]);
+          setTimeout(() => {
+            outEl.style.display = 'block';
+            outEl.textContent = cfg.output;
+            chipsEl.style.display = 'flex';
+            cfg.chips.forEach(c => {
+              const btn = document.createElement('button');
+              btn.className = 'term-chip clickable';
+              btn.textContent = c.label;
+              btn.onclick = c.action;
+              chipsEl.appendChild(btn);
+            });
+            bindCursorTargets();
+          }, 220);
+        }
+      }, 42);
+    }
+
+    function toggleMinimize(id) {
+      document.getElementById(id).classList.toggle('minimized');
+    }
+
+    function expandTerminal(id) {
+      document.getElementById(id).classList.remove('minimized');
+    }
+
+    // --- SPA PAGE SWITCHER ---
     function showPage(pageId) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
@@ -469,11 +854,16 @@
 
       const activeLink = document.querySelector(`.nav-links a[data-page="${target.id}"]`);
       if (activeLink) activeLink.classList.add('active');
+
+      if (terminalConfigs[target.id]) {
+        runTerminal(target.id);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      bindCursorTargets();
       const hash = window.location.hash.replace('#', '');
-      if (hash) showPage(hash);
+      showPage(hash || 'home');
     });
 
     window.addEventListener('hashchange', () => {
