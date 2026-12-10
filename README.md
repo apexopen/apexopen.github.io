@@ -1,2 +1,2 @@
-# apexopen.github.io
-N/A
+# ApexOpen Official Website
+This repo is not intended for public use.
