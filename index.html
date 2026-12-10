@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaxElectra | ApexOpen</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-hover: #18181e;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #38bdf8;
+      --modrinth: #1bd96a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navigation */
+    nav {
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: color 0.2s;
+      cursor: pointer;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+    }
+
+    .nav-links a.active {
+      border-bottom-color: var(--accent);
+    }
+
+    .nav-links a[data-page="modrinth"].active {
+      border-bottom-color: var(--modrinth);
+    }
+
+    /* Main & Page Switching */
+    main {
+      flex: 1;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    p {
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Home Hero */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+    }
+
+    .hero-text {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge.modrinth {
+      color: var(--modrinth);
+      background: rgba(27, 217, 106, 0.12);
+    }
+
+    /* Buttons & Links */
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .btn.modrinth:hover {
+      border-color: var(--modrinth);
+      color: var(--modrinth);
+    }
+
+    /* Cards & Grids */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: #3f3f46;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .card-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .card-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .card-links a.modrinth-link {
+      color: var(--modrinth);
+    }
+
+    .card-links a:hover {
+      text-decoration: underline;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      background: #1f1f26;
+      color: var(--muted);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="#home" class="brand" onclick="showPage('home')">Apex<span>Open</span></a>
+      <div class="nav-links">
+        <a href="#home" data-page="home" class="active" onclick="showPage('home')">Home</a>
+        <a href="#about" data-page="about" onclick="showPage('about')">About</a>
+        <a href="#projects" data-page="projects" onclick="showPage('projects')">Projects</a>
+        <a href="#modrinth" data-page="modrinth" onclick="showPage('modrinth')">Modrinth</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- PAGE 1: HOME -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <!-- Pulls your GitHub avatar automatically; replace src with your own image file anytime -->
+        <img src="https://github.com/apexopen.png" alt="MaxElectra" class="avatar" />
+        <div class="hero-text">
+          <span class="badge">Developer &bull; Creator</span>
+          <h1>Hey, I'm MaxElectra</h1>
+          <p>
+            Welcome to ApexOpen. I build Minecraft mods, CLI utilities, websites, Python scripts, and iOS apps. Here's where you can check out my work and links.
+          </p>
+        </div>
+      </div>
+
+      <h2>Links &amp; Platforms</h2>
+      <div class="link-grid">
+        <a href="https://github.com/apexopen" target="_blank" rel="noopener" class="btn">GitHub (@apexopen)</a>
+        <a href="https://modrinth.com/user/maxelectra" target="_blank" rel="noopener" class="btn modrinth">Modrinth (@maxelectra)</a>
+        <a href="#projects" onclick="showPage('projects')" class="btn">View Projects</a>
+        <a href="#about" onclick="showPage('about')" class="btn">What I Code</a>
+      </div>
+    </section>
+
+    <!-- PAGE 2: ABOUT -->
+    <section id="about" class="page">
+      <span class="badge">About Me</span>
+      <h1>What I Code</h1>
+      <p>
+        I'm MaxElectra—I build tools, mods, and apps across multiple platforms. Whether it's automating terminal tasks or adding new mechanics to Minecraft, I focus on clean, useful software.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <div>
+            <h3>Minecraft Mods</h3>
+            <p>Custom gameplay features, quality-of-life tweaks, and mechanics built in Java and published on Modrinth.</p>
+          </div>
+          <div class="tag-list">
+            <span class="tag">Java</span>
+            <span class="tag">Fabric / Forge</span>
+            <span class="tag">Modrinth</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>Websites &amp; Web Apps</h3>
+            <p>Fast, responsive static sites, portfolios, and web tools hosted on GitHub Pages and modern cloud platforms.</p>
+          </div>
+          <div class="tag-list">
+            <span class="tag">HTML / CSS</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">GitHub Pages</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>Python &amp; CLI Scripts</h3>
+            <p>Command-line interfaces, automation scripts, and system utilities designed for speed and simplicity.</p>
+          </div>
+          <div class="tag-list">
+            <span class="tag">Python</span>
+            <span class="tag">CLI</span>
+            <span class="tag">Automation</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>iPhone Apps</h3>
+            <p>Native iOS utilities and mobile experiences built for Apple devices.</p>
+          </div>
+          <div class="tag-list">
+            <span class="tag">Swift</span>
+            <span class="tag">iOS</span>
+            <span class="tag">Mobile</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: PROJECTS -->
+    <section id="projects" class="page">
+      <span class="badge">Open Source</span>
+      <h1>Projects</h1>
+      <p>Featured command-line tools and Minecraft mods maintained under ApexOpen.</p>
+
+      <div class="grid">
+        <div class="card">
+          <div>
+            <h3>ITCLI Command Line</h3>
+            <p>A fast, streamlined command-line interface tool built for productivity and quick terminal workflows.</p>
+            <div class="tag-list">
+              <span class="tag">CLI</span>
+              <span class="tag">Open Source</span>
+            </div>
+          </div>
+          <div class="card-links">
+            <a href="https://github.com/apexopen/itcli" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>Cruise Horses</h3>
+            <p>A Minecraft mod enhancing horse riding and travel mechanics for smoother exploration.</p>
+            <div class="tag-list">
+              <span class="tag">Minecraft Mod</span>
+              <span class="tag">Java</span>
+            </div>
+          </div>
+          <div class="card-links">
+            <a href="https://github.com/apexopen/cruise-horses" target="_blank" rel="noopener">GitHub Repo &rarr;</a>
+            <a href="https://modrinth.com/mods/cruise-horses" target="_blank" rel="noopener" class="modrinth-link">Modrinth Page &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: MODRINTH -->
+    <section id="modrinth" class="page">
+      <span class="badge modrinth">Minecraft Mods</span>
+      <h1>MaxElectra on Modrinth</h1>
+      <p>Check out my official Modrinth profile for all published Minecraft mods, updates, and changelogs.</p>
+
+      <div style="margin-bottom: 2rem;">
+        <a href="https://modrinth.com/user/maxelectra" target="_blank" rel="noopener" class="btn modrinth">
+          Open Modrinth Profile (@maxelectra) &rarr;
+        </a>
+      </div>
+
+      <h2>Featured Mods</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <h3>Cruise Horses</h3>
+            <p>Upgrade your mount experience in Minecraft. Download directly on Modrinth or browse the source code on GitHub.</p>
+            <div class="tag-list">
+              <span class="tag">Modrinth</span>
+              <span class="tag">Minecraft</span>
+            </div>
+          </div>
+          <div class="card-links">
+            <a href="https://modrinth.com/mods/cruise-horses" target="_blank" rel="noopener" class="modrinth-link">Download Mod &rarr;</a>
+            <a href="https://github.com/apexopen/cruise-horses" target="_blank" rel="noopener">Source Code &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 MaxElectra &bull; ApexOpen
+  </footer>
+
+  <script>
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+      const target = document.getElementById(pageId) || document.getElementById('home');
+      target.classList.add('active');
+
+      const activeLink = document.querySelector(`.nav-links a[data-page="${target.id}"]`);
+      if (activeLink) activeLink.classList.add('active');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash) showPage(hash);
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.replace('#', '');
+      showPage(hash || 'home');
+    });
+  </script>
+</body>
+</html>
