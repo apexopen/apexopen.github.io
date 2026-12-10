@@ -14,7 +14,7 @@
       --muted: #a1a1aa;
       --accent: #38bdf8;
       --modrinth: #1bd96a;
-      --term-bg: #0c0c10;
+      --term-bg: #0b0b0f;
       --term-header: #1a1a22;
     }
 
@@ -26,7 +26,7 @@
 
     /* Hide default cursor on desktop when custom cursor is active */
     @media (hover: hover) and (pointer: fine) {
-      body, a, button, .clickable {
+      body, a, button, input, .clickable {
         cursor: none !important;
       }
     }
@@ -42,6 +42,12 @@
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+      transition: filter 0.3s ease;
+    }
+
+    /* Caffeinate mode subtle glow */
+    body.caffeinated {
+      background-image: radial-gradient(rgba(250, 204, 21, 0.14) 1px, transparent 1px);
     }
 
     /* Custom Cursor */
@@ -105,7 +111,7 @@
     /* Navigation */
     nav {
       border-bottom: 1px solid var(--border);
-      background: rgba(7, 7, 9, 0.82);
+      background: rgba(7, 7, 9, 0.85);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -113,7 +119,7 @@
     }
 
     .nav-inner {
-      max-width: 880px;
+      max-width: 900px;
       margin: 0 auto;
       padding: 1rem 1.5rem;
       display: flex;
@@ -138,9 +144,26 @@
       color: var(--accent);
     }
 
+    .caffeinate-pill {
+      display: none;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(250, 204, 21, 0.15);
+      color: #facc15;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      margin-left: 0.5rem;
+    }
+
+    body.caffeinated .caffeinate-pill {
+      display: inline-block;
+    }
+
     .nav-links {
       display: flex;
-      gap: 1.35rem;
+      gap: 1.25rem;
+      flex-wrap: wrap;
     }
 
     .nav-links a {
@@ -166,10 +189,14 @@
       border-bottom-color: var(--modrinth);
     }
 
+    .nav-links a[data-page="terminal"].active {
+      border-bottom-color: #facc15;
+    }
+
     /* Main & Page Switching */
     main {
       flex: 1;
-      max-width: 880px;
+      max-width: 900px;
       width: 100%;
       margin: 0 auto;
       padding: 2.75rem 1.5rem;
@@ -270,9 +297,9 @@
     .term-body {
       padding: 1.25rem 1.4rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #e4e4e7;
-      min-height: 135px;
+      min-height: 145px;
       transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.2s ease;
     }
 
@@ -285,21 +312,35 @@
       overflow: hidden;
     }
 
+    .last-login {
+      color: #71717a;
+      margin-bottom: 0.5rem;
+      font-size: 0.84rem;
+    }
+
     .prompt-line {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 0.45rem;
       margin-bottom: 0.45rem;
     }
 
-    .prompt-user { color: var(--modrinth); font-weight: 600; }
-    .prompt-dir { color: var(--accent); font-weight: 600; }
-    .prompt-cmd { color: #fafafa; }
+    .prompt-prefix {
+      color: var(--modrinth);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .prompt-cmd {
+      color: #fafafa;
+    }
 
     .term-output {
       color: #a1a1aa;
       margin-bottom: 0.75rem;
       white-space: pre-wrap;
+      line-height: 1.55;
     }
 
     .term-cursor {
@@ -337,6 +378,33 @@
     .term-chip:hover {
       background: rgba(56, 189, 248, 0.2);
       transform: translateY(-1px);
+    }
+
+    /* Interactive Full Terminal Page */
+    .interactive-term-body {
+      height: 410px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .interactive-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.25rem;
+    }
+
+    .term-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fafafa;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      flex: 1;
+      caret-color: var(--accent);
     }
 
     /* Home Hero */
@@ -506,12 +574,16 @@
 
   <nav>
     <div class="nav-inner">
-      <a href="#home" class="brand clickable" onclick="showPage('home')">Apex<span>Open</span></a>
+      <a href="#home" class="brand clickable" onclick="showPage('home')">
+        Apex<span>Open</span>
+        <span class="caffeinate-pill" id="caffeinateBadge">☕ CAFFEINATED</span>
+      </a>
       <div class="nav-links">
         <a href="#home" data-page="home" class="active clickable" onclick="showPage('home')">Home</a>
         <a href="#about" data-page="about" class="clickable" onclick="showPage('about')">About</a>
         <a href="#projects" data-page="projects" class="clickable" onclick="showPage('projects')">Projects</a>
         <a href="#modrinth" data-page="modrinth" class="clickable modrinth-target" onclick="showPage('modrinth')">Modrinth</a>
+        <a href="#terminal" data-page="terminal" class="clickable" onclick="showPage('terminal')">Terminal</a>
       </div>
     </div>
   </nav>
@@ -538,7 +610,7 @@
             <span class="dot minimize clickable" title="Minimize / Expand" onclick="toggleMinimize('homeTerminal')"></span>
             <span class="dot maximize clickable" title="Expand" onclick="expandTerminal('homeTerminal')"></span>
           </div>
-          <div class="term-title">maxelectra@apexopen — zsh — 80&times;24</div>
+          <div class="term-title">maquavious@Maclaines-MacBook-Pro — -zsh — 80&times;24</div>
           <div style="width: 44px;"></div>
         </div>
         <div class="term-body" id="homeTermBody"></div>
@@ -549,7 +621,7 @@
         <a href="https://github.com/apexopen" target="_blank" rel="noopener" class="btn clickable">GitHub (@apexopen)</a>
         <a href="https://modrinth.com/user/maxelectra" target="_blank" rel="noopener" class="btn modrinth clickable modrinth-target">Modrinth (@maxelectra)</a>
         <a href="#projects" onclick="showPage('projects')" class="btn clickable">View Projects</a>
-        <a href="#about" onclick="showPage('about')" class="btn clickable">What I Code</a>
+        <a href="#terminal" onclick="showPage('terminal')" class="btn clickable">Open Interactive Terminal</a>
       </div>
     </section>
 
@@ -568,7 +640,7 @@
             <span class="dot minimize clickable" onclick="toggleMinimize('aboutTerminal')"></span>
             <span class="dot maximize clickable" onclick="expandTerminal('aboutTerminal')"></span>
           </div>
-          <div class="term-title">skills.sh — zsh</div>
+          <div class="term-title">maquavious@Maclaines-MacBook-Pro — skills.sh</div>
           <div style="width: 44px;"></div>
         </div>
         <div class="term-body" id="aboutTermBody"></div>
@@ -638,7 +710,7 @@
             <span class="dot minimize clickable" onclick="toggleMinimize('projectsTerminal')"></span>
             <span class="dot maximize clickable" onclick="expandTerminal('projectsTerminal')"></span>
           </div>
-          <div class="term-title">~/apexopen/repos — zsh</div>
+          <div class="term-title">maquavious@Maclaines-MacBook-Pro — ~/apexopen/repos</div>
           <div style="width: 44px;"></div>
         </div>
         <div class="term-body" id="projectsTermBody"></div>
@@ -706,6 +778,42 @@
         </div>
       </div>
     </section>
+
+    <!-- PAGE 5: INTERACTIVE TERMINAL -->
+    <section id="terminal" class="page">
+      <span class="badge" style="color: #facc15; background: rgba(250, 204, 21, 0.12);">Interactive Shell</span>
+      <h1>macOS Terminal</h1>
+      <p>Type commands below or click a quick-command chip to test out macOS &amp; dev utilities.</p>
+
+      <div class="mac-terminal" id="interactiveTerminal" onclick="focusTermInput()">
+        <div class="mac-titlebar">
+          <div class="traffic-lights">
+            <span class="dot close clickable" title="Reset terminal" onclick="resetInteractiveTerm(event)"></span>
+            <span class="dot minimize clickable" onclick="toggleMinimize('interactiveTerminal')"></span>
+            <span class="dot maximize clickable" onclick="expandTerminal('interactiveTerminal')"></span>
+          </div>
+          <div class="term-title">maquavious@Maclaines-MacBook-Pro — -zsh — 100&times;32</div>
+          <div style="width: 44px;"></div>
+        </div>
+        <div class="term-body interactive-term-body" id="interactiveTermBody">
+          <div id="termHistory"></div>
+          <div class="interactive-input-row">
+            <span class="prompt-prefix">maquavious@Maclaines-MacBook-Pro ~ %</span>
+            <input type="text" id="termInput" class="term-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type 'help' or 'caffeinate'..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="term-actions">
+        <button class="term-chip clickable" onclick="execQuickCmd('help')">help</button>
+        <button class="term-chip clickable" onclick="execQuickCmd('caffeinate')">caffeinate</button>
+        <button class="term-chip clickable" onclick="execQuickCmd('neofetch')">neofetch</button>
+        <button class="term-chip clickable" onclick="execQuickCmd('ls')">ls</button>
+        <button class="term-chip clickable" onclick="execQuickCmd('itcli')">itcli</button>
+        <button class="term-chip clickable" onclick="execQuickCmd('brew update')">brew update</button>
+        <button class="term-chip clickable" onclick="execQuickCmd('clear')">clear</button>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -741,7 +849,9 @@
     window.addEventListener('mouseup', () => ring.classList.remove('clicked'));
 
     function bindCursorTargets() {
-      document.querySelectorAll('a, button, .clickable').forEach(el => {
+      document.querySelectorAll('a, button, input, .clickable').forEach(el => {
+        if (el.dataset.cursorBound) return;
+        el.dataset.cursorBound = 'true';
         el.addEventListener('mouseenter', () => {
           if (el.classList.contains('modrinth-target')) {
             ring.classList.add('modrinth-hover');
@@ -757,16 +867,19 @@
       });
     }
 
-    // --- MACOS TERMINAL TYPING ENGINE ---
+    // --- AUTOMATED MACOS TERMINAL TYPING ENGINE ---
+    const LOGIN_BANNER = 'Last login: Tue Dec  8 19:43:59 on console';
+    const PROMPT_TEXT = 'maquavious@Maclaines-MacBook-Pro ~ %';
+
     const terminalConfigs = {
       home: {
         bodyId: 'homeTermBody',
         cmd: 'whoami --details',
-        output: 'MaxElectra // Builder at ApexOpen\nStack: Minecraft Mods, Python Scripts, Web Apps, iOS\nStatus: Online & shipping code 🚀',
+        output: 'MaxElectra (maquavious) // Builder at ApexOpen\nStack: Minecraft Mods, Python Scripts, Web Apps, iOS\nStatus: Online & shipping code 🚀',
         chips: [
+          { label: '$ open terminal', action: () => showPage('terminal') },
           { label: '$ open projects', action: () => showPage('projects') },
-          { label: '$ open modrinth', action: () => window.open('https://modrinth.com/user/maxelectra', '_blank') },
-          { label: '$ rerun', action: () => runTerminal('home') }
+          { label: '$ open modrinth', action: () => window.open('https://modrinth.com/user/maxelectra', '_blank') }
         ]
       },
       about: {
@@ -798,10 +911,9 @@
       if (activeTimers[key]) clearInterval(activeTimers[key]);
 
       body.innerHTML = `
+        <div class="last-login">${LOGIN_BANNER}</div>
         <div class="prompt-line">
-          <span class="prompt-user">maxelectra</span>
-          <span class="prompt-dir">~</span>
-          <span>%</span>
+          <span class="prompt-prefix">${PROMPT_TEXT}</span>
           <span class="prompt-cmd" id="${key}-typed"></span><span class="term-cursor" id="${key}-cursor"></span>
         </div>
         <div class="term-output" id="${key}-out" style="display:none;"></div>
@@ -844,6 +956,216 @@
       document.getElementById(id).classList.remove('minimized');
     }
 
+    // --- INTERACTIVE TERMINAL LOGIC ---
+    const termHistoryEl = document.getElementById('termHistory');
+    const termInputEl = document.getElementById('termInput');
+    const termBodyEl = document.getElementById('interactiveTermBody');
+    let cmdHistory = [];
+    let historyIndex = -1;
+    let isCaffeinated = false;
+
+    const virtualFiles = {
+      'bio.txt': 'MaxElectra (maquavious) — Developer & Creator at ApexOpen.\nCoding Minecraft mods, websites, Python scripts, and iOS apps.',
+      'projects.md': '- ITCLI Command Line: https://github.com/apexopen/itcli\n- Cruise Horses: https://modrinth.com/mods/cruise-horses',
+      'links.txt': 'GitHub:   https://github.com/apexopen\nModrinth: https://modrinth.com/user/maxelectra'
+    };
+
+    function initInteractiveTerm() {
+      termHistoryEl.innerHTML = `<div class="last-login">${LOGIN_BANNER}\nType 'help' to see available commands.</div>`;
+    }
+
+    function focusTermInput() {
+      termInputEl.focus();
+    }
+
+    function resetInteractiveTerm(e) {
+      if (e) e.stopPropagation();
+      initInteractiveTerm();
+      termInputEl.value = '';
+      focusTermInput();
+    }
+
+    function appendOutput(cmd, outputText) {
+      const entry = document.createElement('div');
+      entry.innerHTML = `
+        <div class="prompt-line">
+          <span class="prompt-prefix">${PROMPT_TEXT}</span>
+          <span class="prompt-cmd">${escapeHtml(cmd)}</span>
+        </div>
+        ${outputText ? `<div class="term-output">${escapeHtml(outputText)}</div>` : ''}
+      `;
+      termHistoryEl.appendChild(entry);
+      termBodyEl.scrollTop = termBodyEl.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function processCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        appendOutput('', '');
+        return;
+      }
+
+      cmdHistory.push(trimmed);
+      historyIndex = cmdHistory.length;
+
+      const parts = trimmed.split(/\s+/);
+      const base = parts[0].toLowerCase();
+      const arg = parts.slice(1).join(' ');
+
+      switch (base) {
+        case 'help':
+          appendOutput(trimmed,
+`Available commands:
+  help            Show this command menu
+  caffeinate      Prevent MacBook from sleeping (toggles caffeinate mode ☕)
+  neofetch        Display MacBook Pro & dev specs
+  ls              List files in ~
+  cat <file>      Read a file (e.g. cat bio.txt, cat projects.md)
+  itcli           Run ITCLI preview
+  open <target>   Open page or link (home, about, projects, modrinth, github)
+  brew update     Update Homebrew packages
+  whoami          Print current user
+  date            Show current system date
+  sudo            Try your luck
+  clear           Clear terminal screen`
+          );
+          break;
+
+        case 'caffeinate':
+        case 'caffenate':
+          isCaffeinated = !isCaffeinated;
+          document.body.classList.toggle('caffeinated', isCaffeinated);
+          if (isCaffeinated) {
+            appendOutput(trimmed, '☕ caffeinate: Assertion created (PreventUserIdleSystemSleep).\nMaclaines-MacBook-Pro is wide awake and locked in. Run "caffeinate" again to stop.');
+          } else {
+            appendOutput(trimmed, '💤 caffeinate: Assertion released. MacBook sleep timer restored.');
+          }
+          break;
+
+        case 'neofetch':
+          appendOutput(trimmed,
+`                    'c.          maquavious@Maclaines-MacBook-Pro
+                 ,xNMM.          ---------------------------------
+               .OMMMMo           OS: macOS Sequoia (ApexOpen Edition)
+               OMMM0,            Host: MacBook Pro
+     .;loddo:' loolloddol;.      Kernel: Darwin 24.1.0
+   cKMMMMMMMMMMNWMMMMMMMMMM0:    Shell: -zsh
+ .KMMMMMMMMMMMMMMMMMMMMMMMWd.    Alias: MaxElectra
+ XMMMMMMMMMMMMMMMMMMMMMMMX.      Languages: Java, Python, Swift, JS
+;MMMMMMMMMMMMMMMMMMMMMMMM:       Projects: ITCLI, Cruise Horses
+:MMMMMMMMMMMMMMMMMMMMMMMM:       Modrinth: modrinth.com/user/maxelectra
+.MMMMMMMMMMMMMMMMMMMMMMMMX.
+ kMMMMMMMMMMMMMMMMMMMMMMMMWd.
+ .XMMMMMMMMMMMMMMMMMMMMMMMMMMk
+  .XMMMMMMMMMMMMMMMMMMMMMMMMK.
+    kMMMMMMMMMMMMMMMMMMMMMMd
+     ;KMMMMMMMWXXWMMMMMMMk.
+       .cooc,.    .,coo:.`
+          );
+          break;
+
+        case 'ls':
+          appendOutput(trimmed, 'bio.txt        links.txt      projects.md    apexopen/');
+          break;
+
+        case 'cat':
+          if (!arg) {
+            appendOutput(trimmed, 'usage: cat <filename> (try: cat bio.txt)');
+          } else if (virtualFiles[arg]) {
+            appendOutput(trimmed, virtualFiles[arg]);
+          } else {
+            appendOutput(trimmed, `cat: ${arg}: No such file or directory`);
+          }
+          break;
+
+        case 'whoami':
+          appendOutput(trimmed, 'maquavious (MaxElectra)');
+          break;
+
+        case 'pwd':
+          appendOutput(trimmed, '/Users/maquavious');
+          break;
+
+        case 'date':
+          appendOutput(trimmed, new Date().toString());
+          break;
+
+        case 'itcli':
+          appendOutput(trimmed, 'ITCLI v1.0 — github.com/apexopen/itcli\nStatus: Ready. Use "open github" to inspect source.');
+          break;
+
+        case 'brew':
+          if (arg === 'update') {
+            appendOutput(trimmed, '==> Updating Homebrew...\nAlready up-to-date. (0.42s)');
+          } else {
+            appendOutput(trimmed, 'Example usage: brew update');
+          }
+          break;
+
+        case 'open':
+          const target = arg.toLowerCase();
+          if (['home', 'about', 'projects', 'modrinth'].includes(target)) {
+            appendOutput(trimmed, `Navigating to ${target}...`);
+            setTimeout(() => showPage(target), 350);
+          } else if (target === 'github') {
+            appendOutput(trimmed, 'Opening https://github.com/apexopen ...');
+            window.open('https://github.com/apexopen', '_blank');
+          } else {
+            appendOutput(trimmed, 'Usage: open <home | about | projects | modrinth | github>');
+          }
+          break;
+
+        case 'sudo':
+          appendOutput(trimmed, 'maquavious is not in the sudoers file. This incident will be reported to MaxElectra. 🚨');
+          break;
+
+        case 'clear':
+          termHistoryEl.innerHTML = '';
+          break;
+
+        default:
+          appendOutput(trimmed, `zsh: command not found: ${base}. Type 'help' for available commands.`);
+      }
+    }
+
+    function execQuickCmd(cmd) {
+      termInputEl.value = '';
+      processCommand(cmd);
+      focusTermInput();
+    }
+
+    termInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = termInputEl.value;
+        termInputEl.value = '';
+        processCommand(val);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (historyIndex > 0) {
+          historyIndex--;
+          termInputEl.value = cmdHistory[historyIndex];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (historyIndex < cmdHistory.length - 1) {
+          historyIndex++;
+          termInputEl.value = cmdHistory[historyIndex];
+        } else {
+          historyIndex = cmdHistory.length;
+          termInputEl.value = '';
+        }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const cmds = ['help', 'caffeinate', 'neofetch', 'ls', 'cat bio.txt', 'cat projects.md', 'itcli', 'brew update', 'whoami', 'clear'];
+        const match = cmds.find(c => c.startsWith(termInputEl.value.toLowerCase()));
+        if (match) termInputEl.value = match;
+      }
+    });
+
     // --- SPA PAGE SWITCHER ---
     function showPage(pageId) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -858,10 +1180,14 @@
       if (terminalConfigs[target.id]) {
         runTerminal(target.id);
       }
+      if (target.id === 'terminal') {
+        setTimeout(focusTermInput, 50);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       bindCursorTargets();
+      initInteractiveTerm();
       const hash = window.location.hash.replace('#', '');
       showPage(hash || 'home');
     });
