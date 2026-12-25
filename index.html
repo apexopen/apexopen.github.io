@@ -4,6 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MaxElectra | ApexOpen</title>
+  <meta name="description" content="ApexOpen is the personal site of Maclaine Smith (MaxElectra): Minecraft mods, CLI tools, websites, iOS apps, music, and Firefox security research." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://apexopen.github.io/" />
+  <meta property="og:title" content="MaxElectra | ApexOpen" />
+  <meta property="og:description" content="Minecraft mods, CLI tools, websites, iOS apps, music, and Firefox security research by Maclaine Smith (MaxElectra)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://apexopen.github.io/" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Maclaine Smith",
+      "alternateName": "MaxElectra",
+      "url": "https://apexopen.github.io/",
+      "sameAs": [
+        "https://github.com/apexopen",
+        "https://modrinth.com/user/maxelectra"
+      ]
+    }
+  </script>
   <style>
     :root {
       --bg: #070709;
@@ -631,7 +651,10 @@
       <span class="badge">About Me</span>
       <h1>What I Code</h1>
       <p>
-        I'm MaxElectra—I build tools, mods, and apps across multiple platforms. Whether it's automating terminal tasks or adding new mechanics to Minecraft, I focus on clean, useful software.
+        I'm MaxElectra—I build tools, mods, and apps across multiple platforms. Whether it's automating terminal tasks or adding new mechanics to Minecraft, I focus on clean, useful software. My real name is Maclaine Smith.
+      </p>
+      <p>
+        I make music under the name MaxElectra. I know HTML, CSS, Python, C++, and a little C#. I also do security research for fun.
       </p>
 
       <div class="mac-terminal" id="aboutTerminal">
@@ -927,7 +950,7 @@
       about: {
         bodyId: 'aboutTermBody',
         cmd: 'cat ~/skills.json',
-        output: '{\n  "games": ["Minecraft Mods (Java)", "Modrinth"],\n  "scripting": ["Python", "ITCLI"],\n  "web_mobile": ["HTML/CSS/JS", "iPhone Apps"]\n}',
+        output: '{\n  "name": "Maclaine Smith (MaxElectra)",\n  "games": ["Minecraft Mods (Java)", "Modrinth"],\n  "languages": ["HTML", "CSS", "Python", "C++", "a lil C#"],\n  "web_mobile": ["HTML/CSS/JS", "iPhone Apps"],\n  "music": "MaxElectra",\n  "security_research": true\n}',
         chips: [
           { label: '$ view projects', action: () => showPage('projects') },
           { label: '$ replay', action: () => runTerminal('about') }
