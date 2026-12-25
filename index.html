@@ -582,6 +582,7 @@
         <a href="#home" data-page="home" class="active clickable" onclick="showPage('home')">Home</a>
         <a href="#about" data-page="about" class="clickable" onclick="showPage('about')">About</a>
         <a href="#projects" data-page="projects" class="clickable" onclick="showPage('projects')">Projects</a>
+        <a href="#bugs" data-page="bugs" class="clickable" onclick="showPage('bugs')">Bugs</a>
         <a href="#modrinth" data-page="modrinth" class="clickable modrinth-target" onclick="showPage('modrinth')">Modrinth</a>
         <a href="#terminal" data-page="terminal" class="clickable" onclick="showPage('terminal')">Terminal</a>
       </div>
@@ -748,7 +749,48 @@
       </div>
     </section>
 
-    <!-- PAGE 4: MODRINTH -->
+    <!-- PAGE 4: BUGS -->
+    <section id="bugs" class="page">
+      <span class="badge">Bug Reports</span>
+      <h1>Firefox Core Bugs</h1>
+      <p>Bugs I found in Firefox Core and reported on Bugzilla.</p>
+
+      <div class="grid">
+        <div class="card">
+          <div>
+            <h3>WebRender panic from an SVG filter</h3>
+            <p>An SVG filter region that is much wider than the page hits a render task size panic (<code>render_task_sanity_check</code>) and aborts the browser process. Still present on Firefox 162.0.2, after bug 1966754 was fixed in 141.</p>
+            <div class="tag-list">
+              <span class="tag">Core :: Graphics: WebRender</span>
+              <span class="tag">UNCONFIRMED</span>
+              <span class="tag">Firefox 162</span>
+              <span class="tag">Bug 2109973</span>
+            </div>
+          </div>
+          <div class="card-links">
+            <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=2109973" target="_blank" rel="noopener" class="clickable">View on Bugzilla &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>WebGPU: deep WGSL operator chain crashes the GPU process</h3>
+            <p>A WGSL compute shader with a 7300-term <code>+1.0</code> chain crashes the GPU process and triggers <code>device.lost</code>. The parser recursion limit does not stop a flat binary-operator chain.</p>
+            <div class="tag-list">
+              <span class="tag">Core :: Graphics: WebGPU</span>
+              <span class="tag">UNCONFIRMED</span>
+              <span class="tag">Firefox 162</span>
+              <span class="tag">Bug 2109212</span>
+            </div>
+          </div>
+          <div class="card-links">
+            <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=2109212" target="_blank" rel="noopener" class="clickable">View on Bugzilla &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: MODRINTH -->
     <section id="modrinth" class="page">
       <span class="badge modrinth">Minecraft Mods</span>
       <h1>MaxElectra on Modrinth</h1>
@@ -1026,7 +1068,7 @@
   ls              List files in ~
   cat <file>      Read a file (e.g. cat bio.txt, cat projects.md)
   itcli           Run ITCLI preview
-  open <target>   Open page or link (home, about, projects, modrinth, github)
+  open <target>   Open page or link (home, about, projects, bugs, modrinth, github)
   brew update     Update Homebrew packages
   whoami          Print current user
   date            Show current system date
@@ -1108,14 +1150,14 @@
 
         case 'open':
           const target = arg.toLowerCase();
-          if (['home', 'about', 'projects', 'modrinth'].includes(target)) {
+          if (['home', 'about', 'projects', 'bugs', 'modrinth'].includes(target)) {
             appendOutput(trimmed, `Navigating to ${target}...`);
             setTimeout(() => showPage(target), 350);
           } else if (target === 'github') {
             appendOutput(trimmed, 'Opening https://github.com/apexopen ...');
             window.open('https://github.com/apexopen', '_blank');
           } else {
-            appendOutput(trimmed, 'Usage: open <home | about | projects | modrinth | github>');
+            appendOutput(trimmed, 'Usage: open <home | about | projects | bugs | modrinth | github>');
           }
           break;
 
